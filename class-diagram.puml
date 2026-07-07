@@ -1,0 +1,81 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide circle
+
+package model {
+  class Book {
+    - long id
+    - String title
+    - String author
+    - String publisher
+    - String isbn
+    - int price
+    - int totalQuantity
+    - int availableQuantity
+    - int categoryId
+    + boolean isAvailable()
+  }
+
+  class Category {
+    - int id
+    - String name
+    - String description
+  }
+
+  class Reader {
+    - long id
+    - String readerNo
+    - String name
+    - String gender
+    - String phone
+    - String email
+    - int maxBorrow
+    - int status
+  }
+
+  class Admin {
+    - long id
+    - String username
+    - String password
+    - String role
+  }
+
+  class BorrowRecord {
+    - long id
+    - long readerId
+    - long bookId
+    - Date borrowDate
+    - Date dueDate
+    - Date returnDate
+    - int status
+    + boolean isReturned()
+  }
+
+  interface bookOperation {
+    + void addBook(Book)
+    + void deleteBook(Book)
+    + void changeBook(Book)
+    + void searchBook(Book)
+    + void loadFromDB(Book)
+    + void saveToDB(Book)
+    + List<Book> getAllBooks()
+  }
+}
+
+package dbConnect {
+  class DataConnect {
+    + {static} Connection getConnection()
+  }
+}
+
+package ui {
+  class MainClass {
+    + {static} void main(String[])
+  }
+}
+
+Book ..> Category : categoryId
+BorrowRecord ..> Reader : readerId
+BorrowRecord ..> Book : bookId
+MainClass ..> bookOperation : uses
+@enduml
