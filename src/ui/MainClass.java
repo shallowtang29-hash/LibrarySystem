@@ -5,8 +5,8 @@ import model.bookOperation;
 import java.sql.*;
 import java.util.Scanner;
 
-public class MainClass(){
-    static void main(String[] args) throws SQLException, ClassNotFoundException {
+public class MainClass {
+    static void main(String[] args) throws Exception {
 
         //1.注册驱动
         Class.forName("com.mysql.cj.jdbc.Driver");
@@ -16,20 +16,26 @@ public class MainClass(){
         String url = "jdbc:mysql://localhost:3306/library";
         String user = "root";
         String password = "12345";
-        Connection connection = DriverManager.getConnection(url, user, password);
+        Connection conn = DriverManager.getConnection(url, user, password);
 
         //3.获取执行SQL语句的对象
-        Statement stmt = connection.createStatement();
+        Statement stmt = conn.createStatement();
 
         //4.编写SQL语句并执行,接受返回的结果集
-        String sql = "SELECT* FROM library";
+        String sql = "SELECT* FROM book";
         ResultSet rs = stmt.executeQuery(sql);
 
         //5.处理结果，遍历rs
         while(rs.next()){
-            System.out.println(rs.getString(1));
-            System.out.println(rs.getString(2));
+            int id = rs.getInt("id");
+            String title = rs.getNString("title");
+            System.out.println(id+"\t"+title+"\t");
         }
+
+        //6.释放资源
+        rs.close();
+        stmt.close();
+        conn.close();
 
         Scanner input = new Scanner(System.in);
 
@@ -49,20 +55,6 @@ public class MainClass(){
             int choice = input.nextInt();
             input.nextLine();  // 吃掉换行
 
-            switch (choice) {
-                case 1: op.addBook(); break;
-                case 2: op.deleteBook(); break;
-                case 3: op.changeBook(); break;
-                case 4: op.searchBook(); break;
-                case 5:
-                    op.getAllBooks().forEach(System.out::println);
-                    break;
-                case 0:
-                    System.out.println("再见！");
-                    return;
-                default:
-                    System.out.println("无效选择");
-            }
         }
     }
 }
